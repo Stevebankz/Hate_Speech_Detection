@@ -1,35 +1,42 @@
-# Hate_Speech_Detection
+# Sentinel: robust hate speech detection
 
-**Sentinel: A Robust, Explainable, and Causally-Aware Framework for Hate Speech Detection**
+Experimental code for **Sentinel**, a hate speech classifier that combines hand-built text cues with a multilingual transformer. The notebook compares it with a baseline and a gated fusion model, on clean text and under attack.
 
-This repository contains all code, models, evaluation scripts, and visualizations used in the research study titled:
+Part of the study *Explainable Large Language Models for Fair and Robust Mitigation of Misinformation, Hate, and Social Harm* by Steve Nwaiwu.
 
-> **"Explainable Large Language Models for Fair and Robust Mitigation of Misinformation, Hate, and Social Harm"**  
-> *by Steve Nwaiwu*
+## Models
 
----
+| Model | Encoder | Idea |
+|---|---|---|
+| Baseline | `bert-base-multilingual-cased` | Fine-tuned transformer classifier |
+| Gated fusion | `bert-base-multilingual-cased` | Learns how much weight to give each signal |
+| Sentinel | `xlm-roberta-base` | Cross-attention over a 32-value heuristic pathway and a "causal" pathway |
 
-## 📌 Overview
+Sentinel is trained with two extra losses: adversarial training on the embeddings (FGM), and consistency between clean and partly masked input. The causal pathway has its own supervision only when the data includes a `causal_target` column.
 
-This project proposes **Sentinel**, a multi-pathway architecture for detecting hate speech that integrates:
+## Attacks
 
-- **Heuristic cues** (e.g., slurs, sentiment, punctuation)
-- **Contextual semantics** from transformer-based models
-- **Causal reasoning** to reduce spurious correlations
+| Type | Attacks |
+|---|---|
+| Structural | Random letter case, typos, inserted characters |
+| Semantic | Synonyms, coded language |
+| Feature | Slur removal |
 
-The Sentinel model is trained under a **multi-objective robustness regime**, combining classification accuracy, adversarial resilience, and interpretability consistency.
+## Data
 
----
+The models are trained and tested on HateXplain, with a separate test on HatEval. The data is not included here.
 
-## 🧠 Core Features
+- `train.csv`, `val.csv`, `test.csv`: HateXplain, with 0 for non-hate and 1 for hate
+- `hateEval_test.csv`: columns `id`, `text`, `label`
 
-- 🔍 **Dynamic Arbitration Module** to adaptively weight signals from different pathways
-- 🧪 **Adversarial Evaluation Suite**: Includes structural, semantic, and feature-targeted attacks
-- 🧬 **Causal Regularization**: Reduces reliance on identity terms or surface markers
-- 📈 **Integrated Explainability**: Token-level attribution via Integrated Gradients
-- 🌍 **Cross-domain Generalization**: Tested on HateXplain and HateEval datasets
+**Content warning:** the datasets and attack word lists contain offensive language.
 
----
+## Run it
 
-## 📂 Repository Structure
+1. Open `hate.ipynb` in Google Colab with a GPU.
+2. Put the data files in a Google Drive folder named `hate`, or change the paths at the top of each cell.
+3. Run the cells in order. They train the three models, run the attacks, then draw the figures and tables.
 
+## Status
+
+This is research code in progress. The notebook has no saved outputs, and trained models are not included, so this page does not quote any scores.
